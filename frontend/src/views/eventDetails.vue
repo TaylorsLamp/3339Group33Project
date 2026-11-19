@@ -1,6 +1,6 @@
 <!-- This component allows a user to update a specific event's information. -->
 <template>
-  <main>
+  <section>
     <div>
       <!--Header-->
       <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
@@ -15,7 +15,7 @@
           <label class="block">
             <span class="text-gray-700">Event Name</span>
             <span style="color: #ff0000">*</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               v-model="event.name" />
             <span v-if="v$.event.name.$error" class="text-red-500">
@@ -29,7 +29,7 @@
           <label class="block">
             <span class="text-gray-700">Date</span>
             <span style="color: #ff0000">*</span>
-            <input type="date"
+            <input :disabled="user.role !== 'editor'" type="date"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               v-model="event.date" />
             <span v-if="v$.event.date.$error" class="text-red-500">
@@ -49,7 +49,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Description</span>
-            <textarea
+            <textarea :disabled="user.role !== 'editor'"
               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               rows="2" v-model="event.description"></textarea>
           </label>
@@ -65,9 +65,8 @@
               <li v-for="service in services" :key="service._id" :data-service-id="service._id"
                 class="rounded-lg border border-gray-300 p-2 hover:bg-gray-100 transition-colors relative">
                 <label class="block w-full h-full">
-                  <input type="checkbox" :id="service._id" :value="service._id"
+                  <input :disabled="user.role !== 'editor' || service.status === 'Inactive'" type="checkbox" :id="service._id" :value="service._id"
                     :checked="event.services.includes(service._id)" v-model="event.services"
-                    :disabled="service.status === 'Inactive'"
                     class="rounded border-gray-300 disabled:opacity-50 text-indigo-600 shadow-sm focus:border-indigo-300 focus:ring focus:ring-offset-0 focus:ring-indigo-200 focus:ring-opacity-50 mr-2">
                   <span class="font-medium">{{ service.name }}</span>
                 </label>
@@ -86,7 +85,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Address Line 1</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               placeholder v-model="event.address.line1" />
           </label>
@@ -95,7 +94,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Address Line 2</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               placeholder v-model="event.address.line2" />
           </label>
@@ -104,7 +103,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">City</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               placeholder v-model="event.address.city" />
           </label>
@@ -114,7 +113,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">County</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               placeholder v-model="event.address.county" />
           </label>
@@ -123,7 +122,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Zip Code</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               placeholder v-model="event.address.zip" />
           </label>
@@ -136,14 +135,14 @@
         <!--Update Event button-->
         <div class="flex justify-between mt-10 mr-20">
           <button @click="submitEventUpdate" type="submit" class="bg-green-700 disabled:opacity-50 text-white rounded"
-            :disabled="user.role === 'viewer'">
+            :disabled="user.role !== 'editor'">
             Update Event
           </button>
         </div>
         <!--Delete Event button-->
         <div class="flex justify-between mt-10 mr-20">
           <button @click="submitDeleteEvent" type="submit" class="bg-red-700  disabled:opacity-50 text-white rounded"
-            :disabled="user.role === 'viewer'">
+            :disabled="user.role !== 'editor'">
             Delete Event
           </button>
           <!--Go back button-->
@@ -165,36 +164,18 @@
         </div>
         <!--Table showing the list of attendees for the selected event-->
         <div class="flex flex-col col-span-2">
-          <table class="min-w-full shadow-md rounded">
-            <thead class="bg-gray-50 text-xl">
-              <tr>
-                <th class="p-4 text-left">Name</th>
-                <th class="p-4 text-left">City</th>
-                <th class="p-4 text-left">Phone Number</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-300">
-              <tr @click="$router.push({name: 'clientdetails', params: { id: client._id } })" 
-              v-for="client in clients" :key="client._id" class="cursor-pointer"
-                :class="{ 'hoverRow': hoverId === client._id }" @mouseenter="hoverId = client._id"
-                @mouseleave="hoverId = null">
-                <td class="p-2 text-left">
-                  {{ client.firstName + ' ' + client.lastName }}
-                </td>
-                <td class="p-2 text-left">{{ client.address.city }}</td>
-                <td class="p-2 text-left">
-                  {{ client.phoneNumber.primary }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <DataTable caption="Event attendees" :columns="clientColumns" :rows="clients" @row-click="row => router.push('/clientdetails/' + row._id)" />
         </div>
       </div>
     </div>
-  </main>
+  </section>
+  <ConfirmModal ref="deleteDialog" />
 </template>
 
 <script setup>
+import ConfirmModal from '../components/ConfirmModal.vue'
+import DataTable from '../components/DataTable.vue'
+import { errorMessage } from '../utils/errors'
 // Composition API: route params, reactive event state, refs, and mount hooks replace Options API.
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -204,22 +185,24 @@ import { useLoggedInUserStore } from '../store/loggedInUser'
 import { getEventById, getEventAttendees, getServices, updateEvent, deleteEvent } from '../api/api'
 import { useToast } from 'vue-toastification'
 
+const deleteDialog = ref(null)
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const user = useLoggedInUserStore()
 const clients = ref([])
+const clientColumns = [{ label: 'Name', field: 'lastName', render: row => row.firstName + ' ' + row.lastName }, { label: 'City', field: 'address.city' }, { label: 'Phone', field: 'phoneNumber.primary' }]
 const services = ref([])
 const event = reactive({
   name: null, description: null, date: null, attendees: [], services: [],
   address: { line1: null, line2: null, city: null, county: null, zip: null }
 })
-const hoverId = ref(null)
 const validDate = (value) => !isNaN(new Date(value))
 const rules = { event: { name: { required }, date: { required, validDate } } }
 const v$ = useVuelidate(rules, { event })
 
 async function submitEventUpdate() {
+  if (user.role !== 'editor') return
   await v$.value.$validate()
   if (v$.value.$error) return
   try {
@@ -227,11 +210,12 @@ async function submitEventUpdate() {
     toast.success(response)
     router.push('/findevents')
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 
 async function submitDeleteEvent() {
+  if (user.role !== 'editor' || !await deleteDialog.value.confirm('Delete this record? This cannot be undone.')) return
   try {
     if (event.attendees.length > 0) {
       toast.info('Event can not be deleted since it has attendees.')
@@ -241,7 +225,7 @@ async function submitDeleteEvent() {
     toast.success(response)
     router.push('/findevents')
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 
@@ -255,7 +239,7 @@ onMounted(async () => {
     clients.value = clientsResponse
     services.value = servicesResponse
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 })
 </script>

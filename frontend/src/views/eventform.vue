@@ -1,6 +1,6 @@
 <!-- This view allows for the creation of a new event -->
 <template>
-  <main>
+  <section>
     <div>
       <!--Header-->
       <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
@@ -151,10 +151,11 @@
         </div>
       </form>
     </div>
-  </main>
+  </section>
 </template>
 
 <script setup>
+import { errorMessage } from '../utils/errors'
 // Composition API: reactive event state and selected services replace Options API data() and methods.
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -187,7 +188,7 @@ async function handleSubmitForm() {
     router.push('/findevents')
     toast.success(response)
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 
@@ -196,7 +197,7 @@ onMounted(async () => {
     const response = await getServices()
     activeServices.value = response.filter(item => item.status === 'Active')
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 })
 </script>

@@ -93,10 +93,16 @@ test('Sprint 3 API and database integration', async t => {
     const path = action => `/events/${action}?event=${event._id}&client=${client._id}`;
     const results = await Promise.all([request(path('register'), { method: 'PUT', token: editor }), request(path('register'), { method: 'PUT', token: editor })]);
     assert.ok(results.every(result => result.status === 200));
+    const created = results.find(result => result.data._id);
+    assert.equal(created.data._id, String(event._id));
+    assert.deepEqual(created.data.attendees, [String(client._id)]);
     assert.ok(results.some(result => result.data.message === 'Already registered'));
     assert.equal((await models.events.findById(event._id)).attendees.length, 1);
     assert.equal((await request('/events/' + event._id, { method: 'DELETE', token: editor })).status, 409);
-    assert.equal((await request(path('deregister'), { method: 'PUT', token: editor })).status, 200);
+    const removed = await request(path('deregister'), { method: 'PUT', token: editor });
+    assert.equal(removed.status, 200);
+    assert.equal(removed.data._id, String(event._id));
+    assert.deepEqual(removed.data.attendees, []);
     assert.deepEqual((await request(path('deregister'), { method: 'PUT', token: editor })).data, { message: 'Not registered' });
   });
   await t.test('editor CRUD validates data and ignores organization changes', async () => {

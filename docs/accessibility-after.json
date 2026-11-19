@@ -1,0 +1,66 @@
+{
+  "tool": "axe-core",
+  "baselineCommit": null,
+  "results": [
+    {
+      "route": "/login",
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "route": "/findclient",
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "route": "/findevents",
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "route": "/findservice",
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "route": "/clientform",
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "route": "/eventform",
+      "passes": 38,
+      "violations": []
+    },
+    {
+      "route": "/serviceform",
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "route": "/clientdetails/ccde75d5b23c00bb4a1d911b",
+      "passes": 43,
+      "violations": []
+    },
+    {
+      "route": "/eventdetails/e69e632a15882ad7d82f6d1f",
+      "passes": 44,
+      "violations": []
+    },
+    {
+      "route": "/servicedetails/6de41a1a6e4a766c5af156a5",
+      "passes": 42,
+      "violations": []
+    },
+    {
+      "route": "/unknown-path",
+      "passes": 33,
+      "violations": []
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 <!-- This viewt allows for the creation of a new service -->
 <template>
-    <main>
+    <section>
         <!--Header-->
         <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
             Create Service
@@ -73,10 +73,11 @@
                 </div>
             </form>
         </div>
-    </main>
+    </section>
 </template>
 
 <script setup>
+import { errorMessage } from '../utils/errors'
 // Composition API: service form state and Vuelidate validation replace Options API data() and methods.
 import { reactive } from 'vue'
 import { useRouter } from 'vue-router'
@@ -99,7 +100,7 @@ async function handleSubmitForm() {
     toast.success(response)
     router.push('/findservice')
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 </script>

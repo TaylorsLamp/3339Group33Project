@@ -55,7 +55,7 @@ npm test
 ```
 The tests create and remove their own randomly named `group33_test_*` database, ignoring the grading database URI. They cover repeatable initialization, both logins, expired/invalid tokens, authentication on dashboard endpoints, all viewer mutation restrictions, cross-organization read/write denial, linked-record validation, concurrent duplicate registration, idempotent deregistration, editor CRUD, CORS and sanitized 400/404/500 errors.
 
-Frontend verification: `cd frontend; npm run build`, then run the production preview above. No automated frontend test suite is claimed. See `docs/SPRINT3-CHECKLIST.md` for the browser walkthrough and presentation.
+Frontend checks (from `frontend`): `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e`. Unit tests use Vitest/Vue Test Utils. Browser tests use the production build, Microsoft Edge locally and Chromium in CI, with an actual Express API and a disposable `group33_browser_*` MongoDB database; they never use the grading database URI. Install backend dependencies and run local MongoDB first. The browser API transport forwards requests to the isolated test server without mocking application responses. The production preview is started automatically if needed. GitHub Actions runs these checks on pushes and pull requests. See `docs/ACCESSIBILITY.md` for audit evidence.
 
 ## Deployment
 The verified setup is a locally served production frontend at http://localhost:5173, API at http://localhost:3000, and local MongoDB. No public hosting URL has been provisioned.

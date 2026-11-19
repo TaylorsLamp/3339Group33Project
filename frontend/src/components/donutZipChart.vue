@@ -1,37 +1,10 @@
 <template>
-  <div class="w-1/2">
-    <canvas class="p-10" ref="zipChart"></canvas>
-  </div>
+  <div class="chart-card"><canvas ref="canvas" role="img" aria-label="Clients by ZIP code chart. The same data is available in the preceding table."></canvas></div>
 </template>
-
 <script setup>
-// Composition API: props, chart refs, and lifecycle hooks replace the Options API implementation.
-import { onMounted, ref } from 'vue'
-import { Chart, registerables } from 'chart.js'
-
-Chart.register(...registerables)
-
-const props = defineProps({
-  label: { type: Array },
-  chartData: { type: Array }
-})
-const zipChart = ref(null)
-
-onMounted(() => {
-  new Chart(zipChart.value, {
-    type: 'doughnut',
-    data: {
-      labels: props.label,
-      datasets: [{ borderWidth: 1, data: props.chartData }]
-    },
-    options: {
-      plugins: {
-        legend: { display: false },
-        title: { display: true, text: 'Clients by Zip Code' }
-      },
-      responsive: true,
-      maintainAspectRatio: true
-    }
-  })
-})
+import { ref } from 'vue'
+import { useChart } from '../composables/useChart'
+const props = defineProps({ label: { type: Array, default: () => [] }, chartData: { type: Array, default: () => [] } })
+const canvas = ref(null)
+useChart(canvas, props, 'doughnut', 'Clients by ZIP code')
 </script>

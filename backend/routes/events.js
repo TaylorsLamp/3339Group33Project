@@ -61,7 +61,8 @@ for (const action of ['register', 'deregister']) {
     const register = action === 'register';
     const result = await events.updateOne(withOrg({ _id: req.query.event }, req), { [register ? '$addToSet' : '$pull']: { attendees: req.query.client } });
     if (!result.matchedCount) fail(404, 'Event not found');
-    res.json({ message: result.modifiedCount ? (register ? 'Client added to event' : 'Client removed from event') : (register ? 'Already registered' : 'Not registered') });
+    if (!result.modifiedCount) return res.json({ message: register ? 'Already registered' : 'Not registered' });
+    res.json(found(await eventFor(req.query.event, req), 'Event'));
   }));
 }
 router.delete('/:id', requireRole('editor'), run(async (req, res) => {

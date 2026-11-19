@@ -40,4 +40,3 @@ const store = useLoggedInUserStore()
 const username = ref('')
 const password = ref('')
 </script>
-

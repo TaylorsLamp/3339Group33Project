@@ -67,7 +67,8 @@ const routes = [
     name: 'servicedetails',
     meta: { requiresAuth: true },
     component: () => import('../views/servicedetails.vue')
-  }
+  },
+  { path: '/:pathMatch(.*)*', name: 'notfound', component: () => import('../views/NotFound.vue') }
 ]
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -75,9 +76,8 @@ const router = createRouter({
 })
 
 // Protect authenticated and editor-only routes with one guard.
-router.beforeEach((to) => {
-  const store = useLoggedInUserStore()
-  if (!store.isLoggedIn) store.restoreSession()
+export function routeAccess(to, store) {
+  store.restoreSession()
 
   if (to.meta.requiresAuth && !store.isLoggedIn) {
     return {
@@ -89,6 +89,7 @@ router.beforeEach((to) => {
   if (to.meta.requiresEditor && store.role !== 'editor') {
     return '/'
   }
-})
+}
+router.beforeEach((to) => routeAccess(to, useLoggedInUserStore()))
 
 export default router

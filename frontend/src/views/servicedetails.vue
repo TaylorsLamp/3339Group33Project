@@ -1,6 +1,6 @@
 <!-- This view allows a user to update a specific service's information. -->
 <template>
-  <main>
+  <section>
     <!--Header-->
     <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
       Service Details
@@ -14,7 +14,7 @@
             <label class="block">
               <span class="text-gray-700">Service Name</span>
               <span style="color: #ff0000">*</span>
-              <input type="text"
+              <input :disabled="user.role !== 'editor'" type="text"
                 class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                 v-model="service.name" />
             </label>
@@ -27,7 +27,7 @@
           <div class="flex flex-col">
             <label>
               <span class="text-gray-700">Description:</span>
-              <textarea
+              <textarea :disabled="user.role !== 'editor'"
                 class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                 v-model="service.description"></textarea>
             </label>
@@ -43,11 +43,11 @@
               <span style="color: #ff0000">*</span>
               <div class="mt-1">
                 <label class="inline-flex items-center">
-                  <input type="radio" class="form-radio" value="Active" v-model="service.status">
+                  <input :disabled="user.role !== 'editor'" type="radio" class="form-radio" value="Active" v-model="service.status">
                   <span class="ml-2">Active</span>
                 </label>
                 <label class="inline-flex items-center ml-6">
-                  <input type="radio" class="form-radio" value="Inactive" v-model="service.status">
+                  <input :disabled="user.role !== 'editor'" type="radio" class="form-radio" value="Inactive" v-model="service.status">
                   <span class="ml-2">Inactive</span>
                 </label>
               </div>
@@ -62,7 +62,7 @@
           <div class="flex justify-between mt-10 mr-20">
             <div class="flex justify-between mt-10 mr-25">
               <button @click="submitServiceUpdate" type="submit" class="bg-green-700 disabled:opacity-50 text-white rounded"
-                :disabled="user.role === 'viewer'">
+                :disabled="user.role !== 'editor'">
                 Update Service
               </button>
             </div>
@@ -70,7 +70,7 @@
           <!--Delete Service button-->
           <div class="flex justify-between mt-20 mr-20">
             <button @click="submitDeleteService" type="submit" class="bg-red-700 disabled:opacity-50 text-white rounded"
-              :disabled="user.role === 'viewer'">
+              :disabled="user.role !== 'editor'">
               Delete Service
             </button>
           </div>
@@ -92,31 +92,18 @@
         <h3 class="italic">Click table row to view event details</h3>
       </div>
       <div class="flex flex-col col-span-2">
-        <table class="min-w-full shadow-md rounded">
-          <thead class="bg-gray-50 text-xl">
-            <tr>
-              <th class="p-4 text-left">Event Name</th>
-              <th class="p-4 text-left">Event Date</th>
-              <th class="p-4 text-left">Event Address</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-300">
-            <tr @click="$router.push({name: 'eventdetails', params: { id: event._id } })" 
-            v-for="event in events" :key="event._id" class="cursor-pointer"
-              :class="{ 'hoverRow': hoverId === event._id }" @mouseenter="hoverId = event._id"
-              @mouseleave="hoverId = null">
-              <td class="p-2 text-left">{{ event.name }}</td>
-              <td class="p-2 text-left">{{ formatDate(event.date) }}</td>
-              <td class="p-2 text-left">{{ event.address.line1 }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <DataTable caption="Events using this service" :columns="eventColumns" :rows="events" @row-click="row => router.push('/eventdetails/' + row._id)" />
       </div>
     </div>
-  </main>
+  </section>
+  <ConfirmModal ref="deleteDialog" />
 </template>
 
 <script setup>
+import ConfirmModal from '../components/ConfirmModal.vue'
+import DataTable from '../components/DataTable.vue'
+import { errorMessage } from '../utils/errors'
+import { formatDate } from '../utils/formatDate'
 // Composition API: route-driven service state and validation use reactive, refs, and mount hooks.
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -126,25 +113,21 @@ import { useLoggedInUserStore } from '../store/loggedInUser'
 import { getServiceById, getEventsByServiceId, updateService, deleteService } from '../api/api'
 import { useToast } from 'vue-toastification'
 
+const deleteDialog = ref(null)
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const user = useLoggedInUserStore()
 const service = reactive({ name: null, description: null, status: null })
 const events = ref([])
-const hoverId = ref(null)
+const eventColumns = [{ label: 'Event Name', field: 'name' }, { label: 'Event Date', field: 'date', render: row => formatDate(row.date) }, { label: 'Address', field: 'address.line1' }]
 const rules = { service: { name: { required } } }
 const v$ = useVuelidate(rules, { service })
 
-function formatDate(date) {
-  const isoDate = new Date(date)
-  const year = isoDate.getUTCFullYear()
-  const month = String(isoDate.getUTCMonth() + 1).padStart(2, '0')
-  const day = String(isoDate.getUTCDate()).padStart(2, '0')
-  return `${month}/${day}/${year}`
-}
+
 
 async function submitServiceUpdate() {
+  if (user.role !== 'editor') return
   await v$.value.$validate()
   if (v$.value.$error) return
   try {
@@ -152,11 +135,12 @@ async function submitServiceUpdate() {
     router.push('/findservice')
     toast.success(response)
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 
 async function submitDeleteService() {
+  if (user.role !== 'editor' || !await deleteDialog.value.confirm('Delete this record? This cannot be undone.')) return
   try {
     if (events.value.length != 0) {
       toast.info('Service can not be deleted since it is being used by events.')
@@ -166,7 +150,7 @@ async function submitDeleteService() {
     toast.success(response)
     router.push('/findservice')
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 
@@ -178,7 +162,7 @@ onMounted(async () => {
     Object.assign(service, serviceResponse)
     events.value = eventsResponse
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 })
 </script>

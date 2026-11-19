@@ -1,24 +1,26 @@
 import { ref } from 'vue'
-
-export function useApi(apiCall) {
+export function useApi(apiCall, { immediate = false } = {}) {
   const data = ref(null)
-  const loading = ref(false)
+  const loading = ref(immediate)
   const error = ref(null)
-
-  const execute = async (...args) => {
+  let sequence = 0
+  let lastArgs = []
+  async function execute(...args) {
+    // Retry buttons call execute() again without losing the failed search.
+    if (args.length) lastArgs = args
+    const current = ++sequence
     loading.value = true
     error.value = null
-
     try {
-      data.value = await apiCall(...args)
-      return data.value
-    } catch (err) {
-      error.value = err?.message || String(err) || 'Unable to complete the request'
+      const result = await apiCall(...lastArgs)
+      if (current === sequence) data.value = result
+      return current === sequence ? result : null
+    } catch (failure) {
+      if (current === sequence) error.value = failure.message
       return null
     } finally {
-      loading.value = false
+      if (current === sequence) loading.value = false
     }
   }
-
   return { data, loading, error, execute }
 }

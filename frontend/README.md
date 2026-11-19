@@ -34,6 +34,10 @@ npm run serve -- --host 127.0.0.1 --port 5173 --strictPort
 npm run preview
 ```
 
+## Code checks
+
+Run `npm run lint` and `npm test` for ESLint and the Vitest/Vue Test Utils suite. After `npm run build`, run `npm run test:e2e` for real browser workflows and axe accessibility checks. Browser tests require local MongoDB, backend dependencies and Microsoft Edge; CI installs Chromium. Tests create and remove a separate MongoDB database and do not use the grading database URI. See the root README and `docs/ACCESSIBILITY.md` for details.
+
 `npm run dev` starts the development server. `npm run build` writes the production files to `dist`; `npm run serve` or `npm run preview` previews that build.
 
 ## Static hosting and SPA fallback

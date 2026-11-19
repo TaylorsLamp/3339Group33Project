@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useToast } from 'vue-toastification'
 import jwtDecode from 'jwt-decode'
+import { errorMessage } from '../utils/errors'
 import { loginUser, logoutUser, setAuthHeader, removeAuthHeader } from '../api/api'
 
 export function safeJwtDecode(token) {
@@ -80,14 +81,14 @@ export const useLoggedInUserStore = defineStore({
         toast.success('Login Successful!')
       } catch (error) {
         this.clearSession()
-        toast.error(error?.message || 'Login failed')
+        toast.error(errorMessage(error))
       }
     },
     logout() {
       const toast = useToast()
       logoutUser()
       this.clearSession()
-      if (this.$router) this.$router.push('/')
+      if (this.$router) this.$router.push('/login')
       toast.info('You have been logged out!')
     }
   }

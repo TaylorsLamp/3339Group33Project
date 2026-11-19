@@ -1,6 +1,6 @@
 <!-- This view allows a user to view/update a specific client's information. -->
 <template>
-  <main>
+  <section>
     <!--Header-->
     <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
       Client Details
@@ -14,7 +14,7 @@
           <label class="block">
             <span class="text-gray-700">First Name</span>
             <span style="color: #ff0000">*</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               placeholder v-model="client.firstName" />
           </label>
@@ -28,7 +28,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Middle Name</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               placeholder v-model="client.middleName" />
           </label>
@@ -39,7 +39,7 @@
           <label class="block">
             <span class="text-gray-700">Last Name</span>
             <span style="color: #ff0000">*</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               placeholder v-model="client.lastName" />
           </label>
@@ -53,7 +53,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Email</span>
-            <input type="email"
+            <input :disabled="user.role !== 'editor'" type="email"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               v-model="client.email" />
           </label>
@@ -67,7 +67,7 @@
           <label class="block">
             <span class="text-gray-700">Phone Number</span>
             <span style="color: #ff0000">*</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               pattern="^[0-9]{3}[0-9]{3}[0-9]{4}$" v-model="client.phoneNumber.primary" />
           </label>
@@ -88,7 +88,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Alternative Phone Number</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               pattern="[0-9]{3}[0-9]{3}[0-9]{4}" v-model="client.phoneNumber.alternate" />
           </label>
@@ -102,7 +102,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Address Line 1</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               v-model="client.address.line1" />
           </label>
@@ -111,7 +111,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Address Line 2</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               v-model="client.address.line2" />
           </label>
@@ -121,7 +121,7 @@
           <label class="block">
             <span class="text-gray-700">City</span>
             <span style="color: #ff0000">*</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               v-model="client.address.city" />
           </label>
@@ -135,7 +135,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">County</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               v-model="client.address.county" />
           </label>
@@ -144,7 +144,7 @@
         <div class="flex flex-col">
           <label class="block">
             <span class="text-gray-700">Zip Code</span>
-            <input type="text"
+            <input :disabled="user.role !== 'editor'" type="text"
               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
               v-model="client.address.zip" />
           </label>
@@ -158,14 +158,14 @@
         <!--Update Client submit button-->
         <div class="flex justify-between mt-10 mr-20">
           <button @click="submitUpdateClient" type="submit" class="bg-green-700 disabled:opacity-50 text-white rounded"
-            :disabled="user.role === 'viewer'">
+            :disabled="user.role !== 'editor'">
             Update Client
           </button>
         </div>
         <!--Delete Client button-->
         <div class="flex justify-between mt-10 mr-20">
           <button @click="submitDeleteClient" type="submit" class="bg-red-700 disabled:opacity-50 text-white rounded"
-            :disabled="user.role === 'viewer'">
+            :disabled="user.role !== 'editor'">
             Delete Client
           </button>
         </div>
@@ -187,62 +187,47 @@
         <h3 class="italic">Click table row to view event details</h3>
       </div>
       <div class="flex flex-col col-span-2">
-        <table class="min-w-full shadow-md rounded">
-          <thead class="bg-gray-50 text-xl">
-            <tr>
-              <th class="p-4 text-left">Event Name</th>
-              <th class="p-4 text-left">Date</th>
-              <th class="p-4"></th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-300">
-            <tr @click="$router.push({ name: 'eventdetails', params: { id: event._id } })" 
-            v-for="event in clientEvents" :key="event._id" class="cursor-pointer" 
-              :class="{ 'hoverRow': hoverId === event._id }" @mouseenter="hoverId = event._id" @mouseleave="hoverId = null">
-              <td class="p-2 text-left">{{ event.name }}</td>
-              <td class="p-2 text-left">{{ formatDate(event.date) }}</td>
-              <td class="p-2 text-right">
-                <span class="remove-btn-wrapper">
-                  <span class="remove-btn text-gray-400 cursor-pointer"
-                    @click.stop="removeClientFromEvent(client._id, event._id)" v-if="hoverId === event._id && user.role === 'editor'">X</span>
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <DataTable caption="Client event registrations" :columns="eventColumns" :rows="clientEvents" @row-click="row => router.push('/eventdetails/' + row._id)">
+          <template #cell-actions="{ row }"><button v-if="user.role === 'editor'" type="button" class="secondary-button" :aria-label="'Remove registration for ' + row.name" @click.stop="removeClientFromEvent(client._id, row._id)" @keydown.stop>Remove</button></template>
+        </DataTable>
       </div>
 
       <div class="flex flex-col">
         <!--MultiSelect to add client to events-->
-        <VueMultiselect
-          class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 cursor-pointer"
-          v-model="eventsSelected" :options="eventsFiltered" :custom-label="nameWithDate" :multiple="true"
-          :close-on-select="true" placeholder="Select Events to be added" label="date" track-by="name" />
+        <label for="event-registration">Events to register (use Ctrl or Command to select several)</label>
+        <select id="event-registration" v-model="eventsSelected" multiple size="6" :disabled="user.role !== 'editor'">
+          <option v-for="event in eventsFiltered" :key="event._id" :value="event._id">{{ nameWithDate(event) }}</option>
+        </select>
         <div class="flex justify-between">
           <!--button to add client to events-->
           <button @click="addClientToEvent" type="submit" class="mt-5 bg-red-700 disabled:opacity-50 text-white rounded"
-            :disabled="eventsSelected.length === 0 || user.role === 'viewer'">
+            :disabled="eventsSelected.length === 0 || user.role !== 'editor'">
             Add Client to Selected Events
           </button>
         </div>
       </div>
 
     </div>
-  </main>
+  </section>
+  <ConfirmModal ref="deleteDialog" />
 </template>
 
 <script setup>
+import ConfirmModal from '../components/ConfirmModal.vue'
+import DataTable from '../components/DataTable.vue'
+import { errorMessage } from '../utils/errors'
+import { formatDate } from '../utils/formatDate'
 // Composition API: route params and reactive form state replace Options API data and methods.
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import useVuelidate from '@vuelidate/core'
 import { required, email, numeric, minLength, maxLength } from '@vuelidate/validators'
-import VueMultiselect from 'vue-multiselect'
 import { useLoggedInUserStore } from '../store/loggedInUser'
 import { getClientById, getClientEvents, getNonClientEvents, registerAttendee, deregisterAttendee, updateClient, deleteClientbyId } from '../api/api'
 import { useToast } from 'vue-toastification'
 
 // Composition API composables expose routing and navigation without an instance-based this.
+const deleteDialog = ref(null)
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -250,7 +235,7 @@ const user = useLoggedInUserStore()
 const eventsFiltered = ref([])
 const eventsSelected = ref([])
 const clientEvents = ref([])
-const hoverId = ref(null)
+const eventColumns = [{ label: 'Event Name', field: 'name' }, { label: 'Date', field: 'date', render: row => formatDate(row.date) }, { label: 'Actions', field: 'actions' }]
 const client = reactive({
   firstName: null, middleName: null, lastName: null, email: null,
   phoneNumber: { primary: null, alternate: null },
@@ -258,7 +243,7 @@ const client = reactive({
 })
 const rules = {
   client: {
-    firstName: { required }, lastName: { required }, email: { required, email },
+    firstName: { required }, lastName: { required }, email: { email },
     phoneNumber: { primary: { required, numeric, minLength: minLength(10), maxLength: maxLength(10) } },
     address: { city: { required } }
   }
@@ -266,41 +251,39 @@ const rules = {
 const v$ = useVuelidate(rules, { client })
 
 // These functions use the reactive refs above directly rather than Options API methods.
-function formatDate(date) {
-  const isoDate = new Date(date)
-  const year = isoDate.getUTCFullYear()
-  const month = String(isoDate.getUTCMonth() + 1).padStart(2, '0')
-  const day = String(isoDate.getUTCDate()).padStart(2, '0')
-  return `${month}/${day}/${year}`
-}
+
 function nameWithDate({ name, date }) {
   return `${name} (${formatDate(date)})`
 }
 async function removeClientFromEvent(clientId, eventId) {
+  if (user.role !== 'editor') return
   try {
-    toast.success((await deregisterAttendee(eventId, clientId)).message)
+    const result = await deregisterAttendee(eventId, clientId)
+    toast.success(result.message || 'Client removed from event')
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
   try {
     clientEvents.value = await getClientEvents(route.params.id)
     eventsFiltered.value = await getNonClientEvents(route.params.id)
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 async function addClientToEvent() {
+  if (user.role !== 'editor') return
   try {
-    const promises = eventsSelected.value.map((event) => registerAttendee(event._id, client._id))
+    const promises = eventsSelected.value.map((eventId) => registerAttendee(eventId, client._id))
     await Promise.all(promises)
     clientEvents.value = await getClientEvents(route.params.id)
     eventsFiltered.value = await getNonClientEvents(route.params.id)
     eventsSelected.value = []
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 async function submitUpdateClient() {
+  if (user.role !== 'editor') return
   await v$.value.$validate()
   if (v$.value.$error) return
   try {
@@ -308,16 +291,17 @@ async function submitUpdateClient() {
     router.push('/findclient')
     toast.success(response)
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 async function submitDeleteClient() {
+  if (user.role !== 'editor' || !await deleteDialog.value.confirm('Delete this record? This cannot be undone.')) return
   try {
     const response = await deleteClientbyId(route.params.id)
     toast.success(response)
     router.push('/findclient')
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 
@@ -330,21 +314,7 @@ onMounted(async () => {
     clientEvents.value = clientEventsResponse
     eventsFiltered.value = nonClientEventsResponse
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 })
 </script>
-
-<!--Style for multiselect-->
-<style src="vue-multiselect/dist/vue-multiselect.css"></style>
-
-<style scoped>
-.remove-btn-wrapper {
-  display: inline-block;
-  position: relative;
-}
-
-.remove-btn:hover {
-  color: black;
-}
-</style>

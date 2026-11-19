@@ -1,6 +1,6 @@
 <!-- This view allows a user to create client information. -->
 <template>
-  <main>
+  <section>
     <!--Header-->
     <h1 class="font-bold text-4xl text-red-700 tracking-widest text-center mt-10">
       Client Intake Form
@@ -172,10 +172,11 @@
         </div>
       </form>
     </div>
-  </main>
+  </section>
 </template>
 
 <script setup>
+import { errorMessage } from '../utils/errors'
 // Composition API: reactive client form data and validation replace the Options API implementation.
 import { reactive } from 'vue'
 import { useRouter } from 'vue-router'
@@ -208,7 +209,7 @@ async function submitForm() {
     router.push('/findclient')
     toast.success(response)
   } catch (error) {
-    toast.error(error.message)
+    toast.error(errorMessage(error))
   }
 }
 </script>
