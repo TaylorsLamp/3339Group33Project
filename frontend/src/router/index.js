@@ -5,6 +5,7 @@ import { useLoggedInUserStore } from '../store/loggedInUser'
 const routes = [
   {
     path: '/',
+    meta: { requiresAuth: true },
     component: () => import('../views/home.vue')
   },
   {
@@ -47,7 +48,7 @@ const routes = [
     path: '/eventdetails/:id',
     name: 'eventdetails',
     meta: { requiresAuth: true },
-    component: () => import('../views/eventdetails.vue')
+    component: () => import('../views/eventDetails.vue')
   },
   {
     path: '/serviceform',
@@ -91,4 +92,3 @@ router.beforeEach((to) => {
 })
 
 export default router
-

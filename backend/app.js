@@ -1,61 +1,32 @@
-// This is the main file for the backend
-
-// import functionalities
 const express = require('express');
 const mongoose = require('mongoose');
-const morgan = require('morgan');
-
 const cors = require('cors');
-// allow using a .env file
-require('dotenv').config(); //require the dotenv
-
-// creates a new instance of express application
-const app = express();
-
-// add cors header to the server
-app.use(
-  cors({
-    origin: '*'
-  })
-);
-
-// suppress mongoose warning to prepare for new version
-mongoose.set('strictQuery', false);
-
-// sets up mongoose for the mongoDB connection
-mongoose
-  .connect(process.env.MONGO_URL)
-  .then(() => {
-    console.log('Database connection Success!');
-  })
-  .catch((err) => {
-    console.error('Mongo Connection Error', err);
+const { loadConfig } = require('./config');
+function createApp() {
+  const app = express();
+  app.use(cors({ origin: process.env.CORS_ORIGIN }));
+  app.use(express.json({ limit: '100kb' }));
+  app.get('/health', (req, res) => {
+    const connected = mongoose.connection.readyState === 1;
+    res.status(connected ? 200 : 503).json({ status: connected ? 'ok' : 'unavailable', db: connected ? 'connected' : 'disconnected' });
   });
-
-// declare port number for the api
-const PORT = process.env.PORT || 3000;
-
-// setup and access request body
-app.use(express.json());
-app.use(morgan('dev'));
-
-// setup middle ware for routes
-app.use('/clients', require('./routes/clients'));
-app.use('/events', require('./routes/events'));
-app.use('/org', require('./routes/org'));
-app.use('/services', require('./routes/services'));
-app.use('/users', require('./routes/users'));
-
-app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
+  for (const route of ['clients', 'events', 'org', 'services', 'users']) app.use('/' + route, require('./routes/' + route));
+  app.use((req, res) => res.status(404).json({ error: 'Route not found' }));
+  app.use((err, req, res, next) => {
+    const badInput = ['ValidationError', 'CastError', 'StrictModeError'].includes(err.name) || err.type === 'entity.parse.failed';
+    const status = badInput ? 400 : err.code === 11000 ? 409 : err.status || 500;
+    res.status(status).json({ error: badInput ? 'Invalid request data' : status === 409 ? 'Record already exists' : status < 500 ? err.message : 'Server error' });
+  });
+  return app;
+}
+async function start() {
+  loadConfig();
+  mongoose.set('strictQuery', false);
+  await mongoose.connect(process.env.MONGO_URL, { serverSelectionTimeoutMS: 10000 });
+  return createApp().listen(process.env.PORT || 3000, () => console.log('Backend ready'));
+}
+if (require.main === module) start().catch(() => {
+  console.error('Backend startup failed. Check backend/.env and MongoDB access.');
+  process.exitCode = 1;
 });
-
-// error handler
-app.use(function (err, req, res, next) {
-  // logs error and error code to console
-  console.error(err.message, req);
-  if (!err.statusCode) {
-    err.statusCode = 500;
-  }
-  res.status(err.statusCode).send(err.message);
-});
+module.exports = { createApp, start };

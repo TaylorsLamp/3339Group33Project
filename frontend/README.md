@@ -4,14 +4,14 @@ Vue 3, Vite, Tailwind CSS, Vuelidate, and Pinia frontend.
 
 ## Prerequisites
 
-- Node.js 18 or newer
-- npm 9 or newer
+- Node.js 22 (verified with 22.14.0)
+- npm 10
 - A running backend and a MongoDB instance for complete local functionality
 
 ## Install
 
 ```sh
-npm install
+npm ci
 ```
 
 ## Environment configuration
@@ -29,7 +29,7 @@ Use a full origin for a separately hosted API. If the API is proxied under the s
 ```sh
 npm run dev
 npm run build
-npm run serve
+npm run serve -- --host 127.0.0.1 --port 5173 --strictPort
 # Alias preview command:
 npm run preview
 ```
@@ -44,4 +44,4 @@ The router uses browser history mode. The host must serve `index.html` as the fa
 - Nginx: `try_files $uri $uri/ /index.html`
 - Apache: rewrite unknown paths to `index.html`
 
-Vite is configured with a relative base for static deployments. Deploy the contents of `dist` only, configure the production `VITE_ROOT_API` before building, and verify direct-route refresh, asset loading, and API calls after deployment.
+Vite uses the host-root base `/` so nested history routes resolve assets correctly. Deploy the contents of `dist` only, configure production `VITE_ROOT_API` before building, and verify direct-route refresh, asset loading and API calls after deployment. Set backend `CORS_ORIGIN` to this frontend's exact origin. A subdirectory deployment needs a corresponding Vite base change and rebuild. See the root README for the complete verified setup.

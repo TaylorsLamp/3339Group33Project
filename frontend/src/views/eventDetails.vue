@@ -227,13 +227,13 @@ async function submitEventUpdate() {
     toast.success(response)
     router.push('/findevents')
   } catch (error) {
-    toast.error('error updating event', error)
+    toast.error(error.message)
   }
 }
 
 async function submitDeleteEvent() {
   try {
-    if (event.attendees != 0) {
+    if (event.attendees.length > 0) {
       toast.info('Event can not be deleted since it has attendees.')
       return
     }
@@ -241,7 +241,7 @@ async function submitDeleteEvent() {
     toast.success(response)
     router.push('/findevents')
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
 }
 
@@ -255,7 +255,7 @@ onMounted(async () => {
     clients.value = clientsResponse
     services.value = servicesResponse
   } catch (error) {
-    toast.error('error loading data', error)
+    toast.error(error.message)
   }
 })
 </script>

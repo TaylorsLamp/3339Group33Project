@@ -204,7 +204,7 @@
               <td class="p-2 text-right">
                 <span class="remove-btn-wrapper">
                   <span class="remove-btn text-gray-400 cursor-pointer"
-                    @click.stop="removeClientFromEvent(client._id, event._id)" v-if="hoverId === event._id">X</span>
+                    @click.stop="removeClientFromEvent(client._id, event._id)" v-if="hoverId === event._id && user.role === 'editor'">X</span>
                 </span>
               </td>
             </tr>
@@ -278,15 +278,15 @@ function nameWithDate({ name, date }) {
 }
 async function removeClientFromEvent(clientId, eventId) {
   try {
-    toast.success(await deregisterAttendee(eventId, clientId))
+    toast.success((await deregisterAttendee(eventId, clientId)).message)
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
   try {
     clientEvents.value = await getClientEvents(route.params.id)
     eventsFiltered.value = await getNonClientEvents(route.params.id)
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
 }
 async function addClientToEvent() {
@@ -297,7 +297,7 @@ async function addClientToEvent() {
     eventsFiltered.value = await getNonClientEvents(route.params.id)
     eventsSelected.value = []
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
 }
 async function submitUpdateClient() {
@@ -308,7 +308,7 @@ async function submitUpdateClient() {
     router.push('/findclient')
     toast.success(response)
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
 }
 async function submitDeleteClient() {
@@ -317,7 +317,7 @@ async function submitDeleteClient() {
     toast.success(response)
     router.push('/findclient')
   } catch (error) {
-    toast.error(error)
+    toast.error(error.message)
   }
 }
 
@@ -330,7 +330,7 @@ onMounted(async () => {
     clientEvents.value = clientEventsResponse
     eventsFiltered.value = nonClientEventsResponse
   } catch (error) {
-    toast.error('error loading data:', error)
+    toast.error(error.message)
   }
 })
 </script>

@@ -88,12 +88,15 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import AttendanceChart from '../components/barChart.vue'
 import ZipChart from '../components/donutZipChart.vue'
 import { getAttendance, getClientsByZipCode } from '../api/api'
 import { useApi } from '../composables/useApi'
 
 const recentEvents = ref([])
+const router = useRouter()
+const editEvent = (id) => router.push(`/eventdetails/${id}`)
 const zips = ref([])
 const labels = ref([])
 const chartData = ref([])
