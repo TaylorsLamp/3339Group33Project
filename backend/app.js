@@ -2,9 +2,24 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const { loadConfig } = require('./config');
+
+function getAllowedOrigins(configuredOrigin) {
+  const configuredUrl = new URL(configuredOrigin);
+  const alternateHost = configuredUrl.hostname === 'localhost'
+    ? '127.0.0.1'
+    : configuredUrl.hostname === '127.0.0.1'
+      ? 'localhost'
+      : null;
+
+  if (!alternateHost) return [configuredOrigin];
+
+  configuredUrl.hostname = alternateHost;
+  return [configuredOrigin, configuredUrl.origin];
+}
+
 function createApp() {
   const app = express();
-  app.use(cors({ origin: process.env.CORS_ORIGIN }));
+  app.use(cors({ origin: getAllowedOrigins(process.env.CORS_ORIGIN) }));
   app.use(express.json({ limit: '100kb' }));
   app.get('/health', (req, res) => {
     const connected = mongoose.connection.readyState === 1;

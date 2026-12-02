@@ -51,6 +51,7 @@ test('Sprint 3 API and database integration', async t => {
   await t.test('health, CORS, authentication and uniform errors', async () => {
     assert.deepEqual((await request('/health')).data, { status: 'ok', db: 'connected' });
     assert.equal((await request('/health', { headers: { Origin: 'http://localhost:5173' } })).headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    assert.equal((await request('/health', { headers: { Origin: 'http://127.0.0.1:5173' } })).headers.get('access-control-allow-origin'), 'http://127.0.0.1:5173');
     assert.notEqual((await request('/health', { headers: { Origin: 'https://untrusted.invalid' } })).headers.get('access-control-allow-origin'), 'https://untrusted.invalid');
     for (const path of ['/clients', '/events', '/services', '/clients/byzip', '/events/attendance']) assert.equal((await request(path)).status, 401);
     assert.equal((await request('/clients', { token: 'invalid' })).status, 401);

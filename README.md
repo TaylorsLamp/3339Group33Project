@@ -36,7 +36,7 @@ Both `backend/.env` and `frontend/.env` are tracked as requested by the course. 
 | PORT | API listening port, 3000 |
 | ORG_ID | Organization ObjectId created by initialization |
 | JWT_SECRET | Course-only JWT signing secret, at least 32 characters |
-| CORS_ORIGIN | One frontend origin, currently http://localhost:5173 |
+| CORS_ORIGIN | Frontend origin, currently http://localhost:5173; local localhost/127.0.0.1 aliases on the same port are also allowed |
 | SEED_VIEWER_USERNAME / SEED_VIEWER_PASSWORD | Required user/user account |
 | SEED_EDITOR_USERNAME / SEED_EDITOR_PASSWORD | Required admin/admin account |
 
