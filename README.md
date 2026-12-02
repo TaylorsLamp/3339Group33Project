@@ -18,7 +18,7 @@ In a second terminal:
 cd frontend
 npm ci
 npm run build
-npm run serve -- --host 127.0.0.1 --port 5173 --strictPort
+npm run serve
 ```
 Open http://localhost:5173. This serves the production bundle for the final demo. For development use `npm run dev` instead. API health: http://localhost:3000/health.
 
